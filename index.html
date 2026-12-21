@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantifiers: Full Interactive Lesson</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text: #1e293b;
+      --muted: #64748b;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(255, 255, 255, 0.72);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --ok: #10b981;
+      --ok-bg: #d1fae5;
+      --bad: #ef4444;
+      --bad-bg: #fee2e2;
+      --radius: 26px;
+      --shadow: 0 22px 55px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-size: 300% 300%;
+      animation: gradientShift 16s ease infinite;
+      transition: background 0.8s ease;
+      overflow-x: hidden;
+    }
+
+    /* Block-specific color gradient themes */
+    body.theme-title {
+      background-image: linear-gradient(135deg, #d4fc79, #96e6a1, #a1c4fd, #d4fc79);
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+    }
+    body.theme-block1 {
+      background-image: linear-gradient(135deg, #d4fc79, #96e6a1, #a1c4fd);
+      --accent: #059669;
+      --accent-hover: #047857;
+    }
+    body.theme-block2 {
+      background-image: linear-gradient(135deg, #e0c3fc, #8ec5fc, #c2e9fb);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+    }
+    body.theme-block3 {
+      background-image: linear-gradient(135deg, #ffecd2, #fcb69f, #ff9a9e);
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Top progress & header */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.35);
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 6.25%;
+      background: var(--accent);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      margin: 18px auto 10px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-pill {
+      background: #fff;
+      color: var(--accent);
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .score-pill.bump { transform: scale(1.18); }
+
+    .counter-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Dots nav */
+    .dots-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 4px auto 12px;
+      flex-wrap: wrap;
+      max-width: 960px;
+      padding: 0 16px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.58);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .dot:hover { transform: scale(1.25); background: #fff; }
+    .dot.active { width: 28px; background: var(--accent); }
+
+    /* Main stage */
+    .stage-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 4px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 640px) {
+      .slide-card { padding: 20px; border-radius: 22px; }
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1.slide-title {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    h2.slide-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .tip-box {
+      background: rgba(255, 255, 255, 0.78);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: #334155;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    /* Jump cards on Slide 1 */
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 22px 0 26px;
+    }
+    .jump-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid transparent;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    .jump-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: var(--accent);
+    }
+    .jump-card .jc-icon { font-size: 1.8rem; margin-bottom: 8px; display: inline-block; animation: floatSlow 3.4s ease-in-out infinite; }
+    .jump-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .jump-card p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Intro divider slide */
+    .intro-center {
+      text-align: center;
+      padding: 36px 12px;
+    }
+    .hero-emoji {
+      font-size: 4rem;
+      display: inline-block;
+      margin-bottom: 14px;
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* Primary & secondary buttons */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      border: 2px solid rgba(15, 23, 42, 0.08);
+    }
+    .btn-ghost:hover { background: #fff; transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* Quiz / Task rows */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .mcq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .mcq-grid { grid-template-columns: 1fr; }
+    }
+
+    .task-row {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 14px 16px;
+      transition: all 0.22s ease;
+    }
+    .task-row.flex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .task-row.is-correct { border-color: var(--ok); background: var(--ok-bg); }
+    .task-row.is-wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake 0.3s ease; }
+
+    .sentence {
+      font-size: 0.96rem;
+      line-height: 1.48;
+      font-weight: 500;
+      flex: 1 1 280px;
+    }
+    .blank-pill {
+      display: inline-block;
+      min-width: 68px;
+      padding: 1px 8px;
+      border-bottom: 2px dashed var(--accent);
+      color: var(--accent);
+      font-weight: 800;
+      text-align: center;
+    }
+    .err-tag {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 8px;
+      text-decoration: underline wavy #ef4444;
+    }
+
+    .choices {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .task-row.flex-row .choices { margin-top: 0; }
+
+    .chip-btn {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: left;
+    }
+    .chip-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .chip-btn:active:not(:disabled) { transform: scale(0.95); }
+    .chip-btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .chip-btn.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .chip-btn:disabled { cursor: default; }
+
+    .mini-feedback {
+      width: 100%;
+      margin-top: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1e293b;
+      animation: popIn 0.25s ease;
+    }
+
+    /* Text inputs */
+    .input-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .text-input {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 180px;
+      flex: 1 1 180px;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Reading box */
+    .reading-box {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      padding: 18px 20px;
+      line-height: 1.65;
+      font-size: 0.97rem;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+    }
+    .reading-box p + p { margin-top: 10px; }
+    .reading-box strong {
+      background: rgba(16, 185, 129, 0.14);
+      color: #065f46;
+      padding: 0 5px;
+      border-radius: 6px;
+    }
+
+    /* Video wrapper */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+      margin-bottom: 16px;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Word Order Builder */
+    .wo-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+    .wo-card.is-correct { border-color: var(--ok); background: var(--ok-bg); }
+    .wo-card.is-wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake 0.3s ease; }
+
+    .wo-strip {
+      min-height: 44px;
+      background: rgba(241, 245, 249, 0.9);
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .wo-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .wo-chip {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .wo-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .wo-chip.in-strip { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Speaking & Exit cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .speak-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speak-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .speak-card h4 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
+    .speak-card p { font-size: 0.92rem; color: #475569; margin-bottom: 12px; line-height: 1.45; }
+    .tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 3px 4px 0 0;
+    }
+
+    /* Reveal box */
+    .reveal-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #f0fdf4;
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #065f46;
+      animation: popIn 0.25s ease;
+    }
+
+    /* Victory summary */
+    .victory-panel {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid #fdba74;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+    }
+    .victory-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 6px 0 14px;
+    }
+
+    /* Footer nav */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 12px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="theme-title">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>✨ Quantifiers Lesson</span>
+      <span class="block-badge" id="blockBadge">Welcome</span>
+    </div>
+    <div class="top-right">
+      <div class="score-pill" id="scorePill">Score: 0</div>
+      <div class="counter-pill" id="counterPill">1 / 16</div>
+    </div>
+  </header>
+
+  <nav class="dots-bar" id="dotsBar" aria-label="Slide navigation"></nav>
+
+  <main class="stage-wrap">
+    <section class="slide-card" id="slideStage"></section>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" id="prevBtn">← Previous</button>
+      <span style="font-size:0.8rem; color:rgba(30,41,59,0.65); font-weight:600;">Tip: Use ← → arrow keys</span>
+      <button class="btn btn-primary" id="nextBtn">Next →</button>
+    </div>
+  </main>
+
+  <script>
+    const TOTAL_SLIDES = 16;
+    let currentSlide = 0;
+
+    // Score tracking by unique question ID
+    const scoredItems = {};
+    const slideState = {};
+
+    function setScore(id, isCorrect) {
+      if (isCorrect) {
+        scoredItems[id] = true;
+      } else if (!(id in scoredItems)) {
+        scoredItems[id] = false;
+      }
+      updateScoreUI();
+    }
+
+    function updateScoreUI() {
+      const correctCount = Object.values(scoredItems).filter(Boolean).length;
+      const pill = document.getElementById('scorePill');
+      pill.textContent = `Score: ${correctCount}`;
+      pill.classList.remove('bump');
+      void pill.offsetWidth;
+      pill.classList.add('bump');
+    }
+
+    function getThemeForSlide(n) {
+      if (n === 0) return { cls: 'theme-title', label: 'Welcome' };
+      if (n >= 1 && n <= 6) return { cls: 'theme-block1', label: 'Block 1 • Test & Reading' };
+      if (n >= 7 && n <= 11) return { cls: 'theme-block2', label: 'Block 2 • Zootopia Video' };
+      return { cls: 'theme-block3', label: 'Block 3 • Final Practice' };
+    }
+
+    function goToSlide(n) {
+      if (n < 0 || n >= TOTAL_SLIDES) return;
+      currentSlide = n;
+      renderSlide();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDots() {
+      const bar = document.getElementById('dotsBar');
+      bar.innerHTML = '';
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === currentSlide ? ' active' : '');
+        d.title = `Slide ${i + 1}`;
+        d.onclick = () => goToSlide(i);
+        bar.appendChild(d);
+      }
+    }
+
+    // Slide Data
+    const block1MCQ = [
+      { q: "1. We use <b>many</b> with:", opts: ["A) Uncountable nouns", "B) Countable plural nouns", "C) Singular nouns"], ans: 1, tip: "many + злічувані у множині (tables, apples)." },
+      { q: "2. We use <b>much</b> mostly in:", opts: ["A) Positive sentences (+)", "B) Only with food words", "C) Questions (?) and negatives (-) with uncountable nouns"], ans: 2, tip: "much + незлічувані, зазвичай у (?) і (-)." },
+      { q: "3. <b>a lot of</b> can be used with:", opts: ["A) Only countable nouns", "B) Only uncountable nouns", "C) Both countable and uncountable nouns"], ans: 2, tip: "a lot of — універсальний, найчастіше у (+)." },
+      { q: "4. Difference between <b>a few</b> and <b>few</b>:", opts: ["A) a few = almost none", "B) a few = some, enough (+); few = almost none (problem)", "C) No difference"], ans: 1, tip: "a few = трохи є (добре); few = майже немає (проблема)." },
+      { q: "5. Uncountable noun, 'not enough / almost none (problem)':", opts: ["A) little", "B) a little", "C) few"], ans: 0, tip: "little = замало (незлічувані)." },
+      { q: "6. Question about quantity of countable items:", opts: ["A) How much...?", "B) How many...?", "C) How long...?"], ans: 1, tip: "How many + злічувані у множині." },
+      { q: "7. Correct word order for <b>too</b>:", opts: ["A) too + adjective (too hot)", "B) adjective + too", "C) too + countable plural"], ans: 0, tip: "too завжди перед прикметником: too hot." },
+      { q: "8. Correct word order for <b>enough</b>:", opts: ["A) enough + adjective & noun + enough", "B) adjective + enough & enough + noun", "C) Only after nouns"], ans: 1, tip: "big enough (після прикметника) / enough cash (перед іменником)." }
+    ];
+
+    const block1Context = [
+      { q: "1. There aren't ___ vegan options on this menu.", opts: ["many", "much"], ans: "many", tip: "options = злічувані у множині." },
+      { q: "2. ___ time do we have before the café closes?", opts: ["How many", "How much"], ans: "How much", tip: "time = незлічуване." },
+      { q: "3. Don't worry, I have ___ cash left for the tip.", opts: ["a little", "little"], ans: "a little", tip: "Позитивно ('не хвилюйся') → a little." },
+      { q: "4. Hurry up! There are ___ tables left, so we should book in advance.", opts: ["a few", "few"], ans: "few", tip: "Проблема ('поспіши!') → few." },
+      { q: "5. We ordered ___ food, and the portions are huge!", opts: ["a lot of", "much"], ans: "a lot of", tip: "Ствердження (+) → a lot of." },
+      { q: "6. This soup is ___ salty. I can't eat it.", opts: ["too", "enough"], ans: "too", tip: "too + прикметник (занадто солоний)." },
+      { q: "7. Do we have ___ money to split the bill?", opts: ["too", "enough"], ans: "enough", tip: "enough + іменник (достатньо грошей)." },
+      { q: "8. Could I have ___ milk in my coffee, please?", opts: ["a few", "a little"], ans: "a little", tip: "milk = рідина (незлічуване)." }
+    ];
+
+    const block1Fix = [
+      { pre: "1. How ", err: "much", post: " portions of pasta would you like?", accept: ["many", "how many"], hint: "portions можна порахувати → many" },
+      { pre: "2. This jacket isn't ", err: "enough big", post: " for me.", accept: ["big enough"], hint: "enough після прикметника → big enough" },
+      { pre: "3. I have ", err: "a few", post: " money in my wallet.", accept: ["a little"], hint: "money незлічуване → a little" },
+      { pre: "4. There are ", err: "too many", post: " sugar in this tea.", accept: ["too much"], hint: "sugar незлічуване → too much" },
+      { pre: "5. We have very ", err: "few", post: " time before our bus leaves.", accept: ["little", "very little"], hint: "time незлічуване → little" }
+    ];
+
+    const readingTF = [
+      { q: "1. Anna and Kate waited in the queue for an hour.", ans: "F", tip: "They waited only a few minutes." },
+      { q: "2. The café has only one vegetarian dish.", ans: "F", tip: "It has a lot of dishes, including a few vegan options." },
+      { q: "3. Kate's portion of pasta was big enough to share.", ans: "T", tip: "Exact match from the text!" },
+      { q: "4. Anna loved the soup because it was very spicy.", ans: "F", tip: "It was too spicy for her." },
+      { q: "5. Kate had a lot of cash in her wallet.", ans: "F", tip: "She had very little cash left." },
+      { q: "6. They decided to split the bill by card.", ans: "T", tip: "Yes! Neither had much cash." }
+    ];
+
+    const readingQA = [
+      { q: "1. Why did they wait only a few minutes?", a: "Because Anna booked a table in advance." },
+      { q: "2. What did Kate ask the waiter about the menu?", a: '"How many vegetarian options do you have?"' },
+      { q: "3. What was the problem with Anna's soup?", a: "It was too spicy for her." },
+      { q: "4. Why did they pay by card?", a: "Because neither of them had much cash." }
+    ];
+
+    const zooTF = [
+      { q: "1. Nick says Flash is the fastest worker in the office.", ans: "T", tip: "He jokes that Flash is the fastest!" },
+      { q: "2. Judy and Nick have a lot of free time today.", ans: "F", tip: "They are in a big hurry!" },
+      { q: "3. All the workers in the DMV are sloths.", ans: "T", tip: "Yes, every single worker is a sloth." },
+      { q: "4. Judy wants Flash to check a license plate number quickly.", ans: "T", tip: "That's why they came to the DMV." },
+      { q: "5. Nick tells a joke about a camel right in the middle of the task.", ans: "T", tip: "Three-humped camel!" },
+      { q: "6. Flash laughs very fast and finishes immediately.", ans: "F", tip: "He laughs very slowly and tells the joke to Priscilla." }
+    ];
+
+    const zooAction = [
+      { q: "1. Judy and Nick are fighting the clock — they have very ___ time!", opts: ["little", "a little"], ans: "little", tip: "Проблема (часу замало) → little." },
+      { q: "2. There aren't ___ fast workers at the DMV.", opts: ["many", "much"], ans: "many", tip: "workers = злічувані у множині." },
+      { q: "3. Flash works ___ slowly for Judy!", opts: ["too", "enough"], ans: "too", tip: "too + прислівник (занадто повільно)." },
+      { q: "4. Does Nick have ___ patience? Yes — he even tells a joke!", opts: ["enough", "too"], ans: "enough", tip: "enough + іменник (достатньо терпіння)." },
+      { q: "5. ___ jokes does Nick tell to Flash?", opts: ["How many", "How much"], ans: "How many", tip: "jokes можна порахувати." },
+      { q: "6. Flash spends ___ time typing one license plate number.", opts: ["a lot of", "many"], ans: "a lot of", tip: "time незлічуване → a lot of." },
+      { q: "7. After Flash tells the joke to Priscilla, Judy has ___ patience left.", opts: ["few", "little"], ans: "little", tip: "patience незлічуване → little." }
+    ];
+
+    const zooFix = [
+      { pre: "1. There are ", err: "much", post: " sloths working in the office.", accept: ["many"], hint: "sloths можна порахувати → many" },
+      { pre: "2. Flash is ", err: "enough slow", post: " to make Judy crazy!", accept: ["too slow", "not fast enough"], hint: "too slow (або not fast enough)" },
+      { pre: "3. Judy has ", err: "a few", post: " time before the end of the day.", accept: ["little", "very little"], hint: "time незлічуване → little / very little" },
+      { pre: "4. ", err: "How much", post: " letters and numbers are in the plate 29THD03?", accept: ["how many"], hint: "letters and numbers — злічувані → How many" },
+      { pre: "5. Nick doesn't show ", err: "many", post: " stress during the wait.", accept: ["much"], hint: "stress незлічуване → much" }
+    ];
+
+    const block3Fill = [
+      { q: "1. We arrived early, so there are only ___ people in the queue. 😊", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "a few", tip: "Позитивно + злічувані → a few." },
+      { q: "2. Hurry up! We have very ___ time before the restaurant closes! 😟", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "little", tip: "Проблема + незлічуване → little." },
+      { q: "3. Are there ___ vegan options on the menu today?", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "many", tip: "Питання + злічувані → many." },
+      { q: "4. I don't have ___ change left in my wallet for a tip.", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "much", tip: "Заперечення + незлічуване → much." },
+      { q: "5. Waiter, could I have ___ more sparkling water, please?", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "a little", tip: "Ввічливе прохання + рідина → a little." },
+      { q: "6. Almost no one knows this hidden bakery — very ___ tourists go there. 😟", opts: ["a few", "few", "a little", "little", "many", "much"], ans: "few", tip: "Проблема/мало + злічувані → few." }
+    ];
+
+    const wordOrderItems = [
+      { words: ["portion", "this", "small", "is", "too", "."], target: "This portion is too small." },
+      { words: ["cash", "we", "do", "have", "enough", "?"], target: "Do we have enough cash?" },
+      { words: ["enough", "isn't", "the", "warm", "soup", "."], target: "The soup isn't warm enough." },
+      { words: ["queue", "is", "the", "long", "too", "."], target: "The queue is too long." },
+      { words: ["vouchers", "have", "I", "enough", "don't", "."], target: "I don't have enough vouchers." }
+    ];
+
+    const translateItems = [
+      { uk: "1. Скільки порцій пасти ви б хотіли?", en: "How many portions of pasta would you like?" },
+      { uk: "2. Скільки грошей нам потрібно, щоб розділити рахунок?", en: "How much money do we need to split the bill?" },
+      { uk: "3. У меню є багато вегетаріанських страв.", en: "There are a lot of vegetarian options on the menu." },
+      { uk: "4. Ця куртка занадто маленька. Чи можу я обміняти її?", en: "This jacket is too small. Could I exchange it?" },
+      { uk: "5. У нас залишилося зовсім мало часу, тому краще забронювати заздалегідь.", en: "We have very little time left, so it's better to book in advance." }
+    ];
+
+    // Helpers to render reusable interactive widgets
+    function renderChoiceSlide(kicker, title, tip, list, prefix, isFlex = true) {
+      const stage = document.getElementById('slideStage');
+      stage.innerHTML = `
+        <span class="kicker">${kicker}</span>
+        <h2 class="slide-title">${title}</h2>
+        <div class="tip-box">${tip}</div>
+        <div class="task-list">
+          ${list.map((item, i) => {
+            const id = `${prefix}_${i}`;
+            const st = slideState[id];
+            const cls = st ? (st.ok ? 'is-correct' : 'is-wrong') : '';
+            const shownQ = item.q.replace('___', `<span class="blank-pill">${st ? st.pick : '...'}</span>`);
+            return `
+              <div class="task-row ${isFlex ? 'flex-row' : ''} ${cls}">
+                <div class="sentence">${shownQ}</div>
+                <div class="choices">
+                  ${item.opts.map(opt => {
+                    let bcls = 'chip-btn';
+                    if (st) {
+                      if (opt === item.ans) bcls += ' ok';
+                      else if (opt === st.pick && !st.ok) bcls += ' bad';
+                    }
+                    return `<button class="${bcls}" data-id="${id}" data-i="${i}" data-opt="${opt.replace(/"/g,'&quot;')}" ${st ? 'disabled' : ''}>${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${st ? `<div class="mini-feedback">${st.ok ? '✅' : '❌'} ${item.tip}</div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      stage.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          const pick = btn.dataset.opt;
+          const ok = pick === list[i].ans;
+          slideState[btn.dataset.id] = { pick, ok };
+          setScore(btn.dataset.id, ok);
+          renderSlide();
+        };
+      });
+    }
+
+    function renderFixSlide(kicker, title, tip, list, prefix) {
+      const stage = document.getElementById('slideStage');
+      stage.innerHTML = `
+        <span class="kicker">${kicker}</span>
+        <h2 class="slide-title">${title}</h2>
+        <div class="tip-box">${tip}</div>
+        <div class="task-list">
+          ${list.map((item, i) => {
+            const id = `${prefix}_${i}`;
+            const st = slideState[id];
+            const cls = st ? (st.ok ? 'is-correct' : 'is-wrong') : '';
+            return `
+              <div class="task-row ${cls}">
+                <div class="sentence">${item.pre}<span class="err-tag">${item.err}</span>${item.post}</div>
+                <div class="input-group">
+                  <input class="text-input" id="inp_${id}" type="text" placeholder="Type correction..." value="${st ? st.val.replace(/"/g,'&quot;') : ''}" />
+                  <button class="btn btn-primary" style="padding:8px 16px; font-size:0.86rem;" data-check="${id}" data-i="${i}">Check</button>
+                </div>
+                ${st ? `<div class="mini-feedback">${st.ok ? '✅ Great! ' : '❌ Try: '}<b>${item.hint}</b></div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      stage.querySelectorAll('[data-check]').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          const id = btn.dataset.check;
+          const val = document.getElementById(`inp_${id}`).value.trim();
+          const norm = val.toLowerCase().replace(/[.!?]+$/g, '');
+          const ok = list[i].accept.includes(norm);
+          slideState[id] = { val, ok };
+          setScore(id, ok);
+          renderSlide();
+        };
+      });
+    }
+
+    function renderSlide() {
+      const theme = getThemeForSlide(currentSlide);
+      document.body.className = theme.cls;
+      document.getElementById('blockBadge').textContent = theme.label;
+      document.getElementById('counterPill').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+      document.getElementById('progressFill').style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === TOTAL_SLIDES - 1;
+      renderDots();
+
+      const stage = document.getElementById('slideStage');
+
+      // SLIDE 1: Title
+      if (currentSlide === 0) {
+        stage.innerHTML = `
+          <div style="text-align:center; padding: 12px 0;">
+            <span class="kicker">Interactive English Practice</span>
+            <h1 class="slide-title">Quantifiers: Full Practice Lesson</h1>
+            <p class="subtitle">Test &amp; Reading • Zootopia Video • Final Practice</p>
+            <div class="jump-grid">
+              <button class="jump-card" onclick="goToSlide(1)">
+                <span class="jc-icon">📖</span>
+                <h3>Block 1: Test &amp; Reading</h3>
+                <p>Rules check, context practice, mistake fixing &amp; "Dinner in Paris".</p>
+              </button>
+              <button class="jump-card" onclick="goToSlide(7)">
+                <span class="jc-icon">🦥</span>
+                <h3>Block 2: Zootopia Video</h3>
+                <p>Watch "The Sloth DMV", check T/F, grammar &amp; roleplay.</p>
+              </button>
+              <button class="jump-card" onclick="goToSlide(12)">
+                <span class="jc-icon">🎯</span>
+                <h3>Block 3: Final Practice</h3>
+                <p>Fill-in, word-order builder, quick translate &amp; exit ticket.</p>
+              </button>
+            </div>
+            <button class="btn btn-primary" onclick="goToSlide(1)">Start Lesson →</button>
+          </div>`;
+        return;
+      }
+
+      // SLIDE 2: Block 1 Intro
+      if (currentSlide === 1) {
+        stage.innerHTML = `
+          <div class="intro-center">
+            <div class="hero-emoji">📖</div>
+            <span class="kicker">Block 1 of 3</span>
+            <h1 class="slide-title">Quantifiers Test &amp; Reading</h1>
+            <p class="subtitle">Перевірка правил, речення на прикладах ресторану та історія <i>Dinner in Paris</i>.</p>
+            <button class="btn btn-primary" onclick="goToSlide(2)">Let's Start Block 1 →</button>
+          </div>`;
+        return;
+      }
+
+      // SLIDE 3: Block 1 Part 1 MCQ
+      if (currentSlide === 2) {
+        stage.innerHTML = `
+          <span class="kicker">Block 1 • Part 1</span>
+          <h2 class="slide-title">Grammar Rules Check</h2>
+          <div class="tip-box">Обери правильний варіант <b>A, B</b> або <b>C</b> для кожного правила.</div>
+          <div class="mcq-grid">
+            ${block1MCQ.map((item, i) => {
+              const id = `b1mcq_${i}`;
+              const st = slideState[id];
+              const cls = st ? (st.ok ? 'is-correct' : 'is-wrong') : '';
+              return `
+                <div class="task-row ${cls}">
+                  <div class="sentence">${item.q}</div>
+                  <div class="choices" style="flex-direction:column;">
+                    ${item.opts.map((opt, oi) => {
+                      let bcls = 'chip-btn';
+                      if (st) {
+                        if (oi === item.ans) bcls += ' ok';
+                        else if (oi === st.pick && !st.ok) bcls += ' bad';
+                      }
+                      return `<button class="${bcls}" data-i="${i}" data-oi="${oi}" ${st ? 'disabled' : ''}>${opt}</button>`;
+                    }).join('')}
+                  </div>
+                  ${st ? `<div class="mini-feedback">${st.ok ? '✅' : '❌'} ${item.tip}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+        stage.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            const oi = Number(btn.dataset.oi);
+            const ok = oi === block1MCQ[i].ans;
+            slideState[`b1mcq_${i}`] = { pick: oi, ok };
+            setScore(`b1mcq_${i}`, ok);
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 4: Block 1 Part 2A Context
+      if (currentSlide === 3) {
+        renderChoiceSlide('Block 1 • Part 2A', 'Grammar in Context (Choose the Word)', 'Обери правильне слово для кожної ресторанної ситуації.', block1Context, 'b1ctx');
+        return;
+      }
+
+      // SLIDE 5: Block 1 Part 2B Fix
+      if (currentSlide === 4) {
+        renderFixSlide('Block 1 • Part 2B', 'Find and Fix the Mistake', 'У кожному реченні виділено помилку. Впиши правильний варіант та натисни <b>Check</b>.', block1Fix, 'b1fix');
+        return;
+      }
+
+      // SLIDE 6: Block 1 Part 3 Reading + T/F
+      if (currentSlide === 5) {
+        stage.innerHTML = `
+          <span class="kicker">Block 1 • Part 3</span>
+          <h2 class="slide-title">Reading: "Dinner in Paris"</h2>
+          <div class="reading-box">
+            <p>On Friday evening, Anna and Kate wanted to have dinner at a famous French café. There were <strong>a lot of</strong> people in the queue outside, because Friday is always busy. Luckily, Anna booked a table in advance, so they waited only <strong>a few</strong> minutes.</p>
+            <p>Inside, they looked at the menu. Kate doesn't eat meat, so she asked the waiter: "Excuse me, <strong>how many</strong> vegetarian options do you have?" The waiter smiled and said: "We have <strong>a lot of</strong> dishes, including <strong>a few</strong> vegan options."</p>
+            <p>The food arrived quickly. Kate's pasta was delicious, and the portion was big <strong>enough</strong> to share. Anna ordered mushroom soup, but it was <strong>too</strong> spicy for her. She asked for <strong>a little</strong> bread and some still water.</p>
+            <p>After dinner, they wanted to pay. Kate checked her wallet and said: "Oh no! I have very <strong>little</strong> cash left!" Anna laughed: "Don't worry, I don't have <strong>much</strong> cash either, so let's split the bill by card. I also have a discount voucher on my phone!"</p>
+          </div>
+          <div class="tip-box"><b>Task 1 — True (T) or False (F)?</b> Натисни правильну літеру біля кожного твердження.</div>
+          <div class="task-list">
+            ${readingTF.map((item, i) => {
+              const id = `rtf_${i}`;
+              const st = slideState[id];
+              const cls = st ? (st.ok ? 'is-correct' : 'is-wrong') : '';
+              return `
+                <div class="task-row flex-row ${cls}">
+                  <div class="sentence">${item.q}</div>
+                  <div class="choices">
+                    ${['T', 'F'].map(opt => {
+                      let bcls = 'chip-btn';
+                      if (st) {
+                        if (opt === item.ans) bcls += ' ok';
+                        else if (opt === st.pick && !st.ok) bcls += ' bad';
+                      }
+                      return `<button class="${bcls}" data-i="${i}" data-opt="${opt}" ${st ? 'disabled' : ''}>${opt}</button>`;
+                    }).join('')}
+                  </div>
+                  ${st ? `<div class="mini-feedback">${st.ok ? '✅' : '❌'} ${item.tip}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+        stage.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            const pick = btn.dataset.opt;
+            const ok = pick === readingTF[i].ans;
+            slideState[`rtf_${i}`] = { pick, ok };
+            setScore(`rtf_${i}`, ok);
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 7: Block 1 Part 3 Q&A Reveal
+      if (currentSlide === 6) {
+        stage.innerHTML = `
+          <span class="kicker">Block 1 • Part 3 • Task 2</span>
+          <h2 class="slide-title">Answer the Questions</h2>
+          <div class="tip-box">Напиши коротку відповідь та натисни <b>Show Model Answer</b>, щоб порівняти.</div>
+          <div class="task-list">
+            ${readingQA.map((item, i) => {
+              const id = `rqa_${i}`;
+              const shown = slideState[id]?.shown;
+              const val = slideState[id]?.val || '';
+              return `
+                <div class="task-row">
+                  <div class="sentence"><b>${item.q}</b></div>
+                  <div class="input-group">
+                    <input class="text-input" type="text" placeholder="Type your answer..." value="${val.replace(/"/g,'&quot;')}" data-inp="${id}" />
+                    <button class="btn btn-primary" style="padding:8px 16px; font-size:0.86rem;" data-rev="${id}">${shown ? 'Hide' : 'Show Model Answer'}</button>
+                  </div>
+                  ${shown ? `<div class="reveal-box">Model answer: ${item.a}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+        stage.querySelectorAll('[data-inp]').forEach(inp => {
+          inp.oninput = () => {
+            const id = inp.dataset.inp;
+            slideState[id] = { ...(slideState[id] || {}), val: inp.value };
+          };
+        });
+        stage.querySelectorAll('[data-rev]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.rev;
+            slideState[id] = { ...(slideState[id] || {}), shown: !slideState[id]?.shown };
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 8: Block 2 Intro & Video
+      if (currentSlide === 7) {
+        stage.innerHTML = `
+          <span class="kicker">Block 2 of 3 • Video Practice</span>
+          <h2 class="slide-title">Video Practice: Zootopia — The Sloth DMV</h2>
+          <p class="subtitle">Watch this short clip carefully before doing the tasks.</p>
+          <div class="video-wrap">
+            <iframe src="https://www.youtube.com/embed/_e2duGWYwxg" title="Zootopia Sloth DMV" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <a class="btn btn-ghost" href="https://www.youtube.com/watch?v=_e2duGWYwxg" target="_blank" rel="noopener">Open on YouTube ↗</a>
+            <button class="btn btn-primary" onclick="goToSlide(8)">Ready for the Tasks →</button>
+          </div>`;
+        return;
+      }
+
+      // SLIDE 9: Block 2 Task 1 T/F
+      if (currentSlide === 8) {
+        stage.innerHTML = `
+          <span class="kicker">Block 2 • Task 1</span>
+          <h2 class="slide-title">Watch &amp; Check (True / False)</h2>
+          <div class="tip-box">Познач <b>T</b> (правда) або <b>F</b> (неправда) про уривок із Zootopia.</div>
+          <div class="task-list">
+            ${zooTF.map((item, i) => {
+              const id = `ztf_${i}`;
+              const st = slideState[id];
+              const cls = st ? (st.ok ? 'is-correct' : 'is-wrong') : '';
+              return `
+                <div class="task-row flex-row ${cls}">
+                  <div class="sentence">${item.q}</div>
+                  <div class="choices">
+                    ${['T', 'F'].map(opt => {
+                      let bcls = 'chip-btn';
+                      if (st) {
+                        if (opt === item.ans) bcls += ' ok';
+                        else if (opt === st.pick && !st.ok) bcls += ' bad';
+                      }
+                      return `<button class="${bcls}" data-i="${i}" data-opt="${opt}" ${st ? 'disabled' : ''}>${opt}</button>`;
+                    }).join('')}
+                  </div>
+                  ${st ? `<div class="mini-feedback">${st.ok ? '✅' : '❌'} ${item.tip}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+        stage.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            const pick = btn.dataset.opt;
+            const ok = pick === zooTF[i].ans;
+            slideState[`ztf_${i}`] = { pick, ok };
+            setScore(`ztf_${i}`, ok);
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 10: Block 2 Task 2 Quantifiers in Action
+      if (currentSlide === 9) {
+        renderChoiceSlide('Block 2 • Task 2', 'Quantifiers in Action', 'Обери правильне слово про сцену у DMV.', zooAction, 'zact');
+        return;
+      }
+
+      // SLIDE 11: Block 2 Task 3 Spot the Mistake
+      if (currentSlide === 10) {
+        renderFixSlide('Block 2 • Task 3', 'Spot the Mistake', 'Знайди та виправ граматичну помилку у кожному реченні про відео.', zooFix, 'zfix');
+        return;
+      }
+
+      // SLIDE 12: Block 2 Task 4 Speaking
+      if (currentSlide === 11) {
+        stage.innerHTML = `
+          <span class="kicker">Block 2 • Task 4</span>
+          <h2 class="slide-title">Speaking &amp; Roleplay Cards 🎤</h2>
+          <div class="tip-box">Уяви, що це кафе! Дай усні відповіді, використовуючи слова з тегів.</div>
+          <div class="cards-grid">
+            <div class="speak-card">
+              <h4>1. Waiter Flash!</h4>
+              <p>Imagine Flash is your waiter in a café! What are <b>2 problems</b>?</p>
+              <span class="tag">too slow</span><span class="tag">not enough time</span><span class="tag">very little patience</span>
+            </div>
+            <div class="speak-card">
+              <h4>2. DMV vs. Friday Café</h4>
+              <p>Compare the DMV in the video to a busy café on Friday evening.</p>
+              <span class="tag">a lot of</span><span class="tag">queue</span><span class="tag">book in advance</span>
+            </div>
+            <div class="speak-card">
+              <h4>3. Only 10 Minutes!</h4>
+              <p>If you only have 10 minutes before your bus leaves, would you go to Flash's café? Why / why not?</p>
+              <span class="tag">too</span><span class="tag">enough</span><span class="tag">little</span>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // SLIDE 13: Block 3 Exercise 1
+      if (currentSlide === 12) {
+        renderChoiceSlide('Block 3 • Exercise 1', 'Complete the Sentences', 'Обери <b>a few, few, a little, little, many</b> або <b>much</b> за змістом та типом іменника.', block3Fill, 'b3fill', false);
+        return;
+      }
+
+      // SLIDE 14: Block 3 Exercise 2 Word Order
+      if (currentSlide === 13) {
+        stage.innerHTML = `
+          <span class="kicker">Block 3 • Exercise 2</span>
+          <h2 class="slide-title">Word Order Builder (too vs. enough)</h2>
+          <div class="tip-box">Натискай на слова, щоб перенести їх у поле відповіді та скласти правильне речення.</div>
+          <div class="task-list">
+            ${wordOrderItems.map((item, i) => {
+              const id = `wo_${i}`;
+              if (!slideState[id]) {
+                slideState[id] = { picked: [], status: null };
+              }
+              const st = slideState[id];
+              const cls = st.status === 'ok' ? 'is-correct' : (st.status === 'bad' ? 'is-wrong' : '');
+              const remaining = item.words.map((w, wi) => ({ w, wi })).filter(x => !st.picked.includes(x.wi));
+              return `
+                <div class="wo-card ${cls}">
+                  <div style="font-size:0.85rem; font-weight:700; color:var(--muted);">Sentence ${i + 1}</div>
+                  <div class="wo-strip">
+                    ${st.picked.length ? st.picked.map(wi => `<button class="wo-chip in-strip" data-rm="${i}:${wi}">${item.words[wi]}</button>`).join('') : '<span style="font-size:0.84rem; color:#94a3b8;">Tap words below...</span>'}
+                  </div>
+                  <div class="wo-bank">
+                    ${remaining.map(x => `<button class="wo-chip" data-add="${i}:${x.wi}">${x.w}</button>`).join('')}
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="padding:7px 14px; font-size:0.84rem;" data-wocheck="${i}">Check</button>
+                    <button class="btn btn-ghost" style="padding:7px 14px; font-size:0.84rem;" data-woclear="${i}">Clear</button>
+                  </div>
+                  ${st.status ? `<div class="mini-feedback">${st.status === 'ok' ? '✅ Perfect!' : '❌ Model: '}<b>${item.target}</b></div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+
+        stage.querySelectorAll('[data-add]').forEach(btn => {
+          btn.onclick = () => {
+            const [i, wi] = btn.dataset.add.split(':').map(Number);
+            slideState[`wo_${i}`].picked.push(wi);
+            slideState[`wo_${i}`].status = null;
+            renderSlide();
+          };
+        });
+        stage.querySelectorAll('[data-rm]').forEach(btn => {
+          btn.onclick = () => {
+            const [i, wi] = btn.dataset.rm.split(':').map(Number);
+            slideState[`wo_${i}`].picked = slideState[`wo_${i}`].picked.filter(x => x !== wi);
+            slideState[`wo_${i}`].status = null;
+            renderSlide();
+          };
+        });
+        stage.querySelectorAll('[data-woclear]').forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.woclear);
+            slideState[`wo_${i}`] = { picked: [], status: null };
+            renderSlide();
+          };
+        });
+        stage.querySelectorAll('[data-wocheck]').forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.wocheck);
+            const st = slideState[`wo_${i}`];
+            const built = st.picked.map(wi => wordOrderItems[i].words[wi]).join(' ').replace(/\s+([.?])/g, '$1').toLowerCase();
+            const target = wordOrderItems[i].target.toLowerCase();
+            const ok = built === target;
+            st.status = ok ? 'ok' : 'bad';
+            setScore(`wo_${i}`, ok);
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 15: Block 3 Exercise 3 Translate
+      if (currentSlide === 14) {
+        stage.innerHTML = `
+          <span class="kicker">Block 3 • Exercise 3</span>
+          <h2 class="slide-title">Quick Translate (UA → EN)</h2>
+          <div class="tip-box">Спробуй перекласти речення англійською та натисни <b>Show Sample Answer</b> для перевірки.</div>
+          <div class="task-list">
+            ${translateItems.map((item, i) => {
+              const id = `tr_${i}`;
+              const shown = slideState[id]?.shown;
+              const val = slideState[id]?.val || '';
+              return `
+                <div class="task-row">
+                  <div class="sentence"><b>${item.uk}</b></div>
+                  <div class="input-group">
+                    <input class="text-input" type="text" placeholder="Your English translation..." value="${val.replace(/"/g,'&quot;')}" data-tinp="${id}" />
+                    <button class="btn btn-primary" style="padding:8px 16px; font-size:0.86rem;" data-trev="${id}">${shown ? 'Hide' : 'Show Sample Answer'}</button>
+                  </div>
+                  ${shown ? `<div class="reveal-box">${item.en}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+        stage.querySelectorAll('[data-tinp]').forEach(inp => {
+          inp.oninput = () => {
+            const id = inp.dataset.tinp;
+            slideState[id] = { ...(slideState[id] || {}), val: inp.value };
+          };
+        });
+        stage.querySelectorAll('[data-trev]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.trev;
+            slideState[id] = { ...(slideState[id] || {}), shown: !slideState[id]?.shown };
+            renderSlide();
+          };
+        });
+        return;
+      }
+
+      // SLIDE 16: Exit Ticket & Final Victory
+      if (currentSlide === 15) {
+        const correctCount = Object.values(scoredItems).filter(Boolean).length;
+        stage.innerHTML = `
+          <span class="kicker">Block 3 • Exercise 4</span>
+          <h2 class="slide-title">Exit Ticket &amp; Finish Line!</h2>
+          <div class="cards-grid">
+            <div class="speak-card">
+              <h4>1. Coffee or Tea?</h4>
+              <p>How <b>many</b> cups of coffee or tea do you drink every day?</p>
+              <span class="tag">a lot of</span><span class="tag">a few</span><span class="tag">none</span>
+            </div>
+            <div class="speak-card">
+              <h4>2. Café Comfort</h4>
+              <p>What makes a café <b>too</b> uncomfortable for you?</p>
+              <span class="tag">too loud</span><span class="tag">too long queue</span><span class="tag">not enough</span>
+            </div>
+            <div class="speak-card">
+              <h4>3. Only a Little Cash</h4>
+              <p>If you only have <b>a little</b> cash left in a restaurant abroad, what do you do?</p>
+              <span class="tag">split the bill</span><span class="tag">pay by card</span><span class="tag">voucher</span>
+            </div>
+          </div>
+          <div class="victory-panel">
+            <div style="font-size:0.9rem; font-weight:700; color:#9a3412;">Lesson Complete! Your Total Score:</div>
+            <div class="victory-score">${correctCount} points</div>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="launchConfetti()">Celebrate! 🎉</button>
+              <button class="btn btn-ghost" onclick="restartLesson()">Restart Lesson ↺</button>
+            </div>
+          </div>`;
+        launchConfetti();
+      }
+    }
+
+    function restartLesson() {
+      for (const k in scoredItems) delete scoredItems[k];
+      for (const k in slideState) delete slideState[k];
+      updateScoreUI();
+      goToSlide(0);
+    }
+
+    // Simple Canvas Confetti
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f97316', '#10b981', '#6366f1', '#ec4899', '#facc15', '#38bdf8'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        vrot: -0.1 + Math.random() * 0.2
+      }));
+
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 180) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    // Navigation buttons & keyboard shortcuts
+    document.getElementById('prevBtn').onclick = () => goToSlide(currentSlide - 1);
+    document.getElementById('nextBtn').onclick = () => goToSlide(currentSlide + 1);
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>
